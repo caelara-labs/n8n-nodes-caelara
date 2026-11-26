@@ -1,7 +1,11 @@
 # n8n-nodes-caelara
 
+[![npm version](https://img.shields.io/npm/v/n8n-nodes-caelara?label=npm&color=7FC8A0)](https://www.npmjs.com/package/n8n-nodes-caelara)
+[![ci](https://github.com/caelara-labs/n8n-nodes-caelara/actions/workflows/ci.yml/badge.svg)](https://github.com/caelara-labs/n8n-nodes-caelara/actions/workflows/ci.yml)
+
 An n8n community node for **Caelara Shield** and **Open Edge Network** by Caelara Labs: screen prompts, links, model output
 and transactions before a workflow acts on them, run checks in a deterministic sandbox, and verify every signed result.
+Powered by Caelara Labs (https://caelaralabs.com) · Software that decides, never custody.
 
 ## Install
 
@@ -12,6 +16,39 @@ npm install n8n-nodes-caelara
 ```
 
 Then add the **Caelara Labs** node to a workflow. It also works as a tool for n8n's AI Agent node.
+
+## One-click workflow import: prompt and link firewall
+
+[`examples/prompt-and-link-firewall.workflow.json`](examples/prompt-and-link-firewall.workflow.json) is a ready workflow:
+an incoming message is screened for prompt injection, its link is screened, a receipt is verified, and only an all-clear
+result continues; anything else is held for a person.
+
+```text
+Trigger -> Incoming message -> Screen prompt -> Screen link -> Verify receipt -> All clear? -> Safe to act
+                                                                                          \-> Hold for a person
+```
+
+1. Install the node (below), then open the [raw workflow file](https://raw.githubusercontent.com/caelara-labs/n8n-nodes-caelara/main/examples/prompt-and-link-firewall.workflow.json) and copy all of it.
+2. In an empty n8n workflow, press **Ctrl+V** (or **Cmd+V**) on the canvas. The whole workflow appears, wired.
+   Or use **⋯ → Import from File** with the downloaded `.json`, or **Import from URL** with the raw link above.
+3. Click **Test workflow**. With no credential set, the node sets up a trial key on first use; add your own **Caelara Labs API**
+   credential at any time.
+4. Replace **Incoming message** with your real trigger (Webhook, Telegram, email) and continue from **Safe to act**.
+
+The bundled sample message carries a hidden instruction, so the first run lands on **Hold for a person**: that is the
+firewall working. The receipt in it is a real network-signed receipt and verifies.
+
+## Verify receipts offline
+
+```bash
+git clone https://github.com/caelara-labs/n8n-nodes-caelara && cd n8n-nodes-caelara
+node examples/verify-receipt-offline.mjs                  # bundled sample, pinned key set, no network
+node examples/verify-receipt-offline.mjs --live           # refresh the key set from /.well-known/jwks.json first
+node examples/verify-receipt-offline.mjs <receipt|file>   # your own receipt or signed pass
+```
+
+Zero dependencies (Node's own Ed25519). A one-character change to a receipt is rejected, and audits need no access to
+Caelara Labs.
 
 ## Operations
 
@@ -36,12 +73,12 @@ Create a **Caelara Labs API** credential and paste a Caelara key (sent as `X-Cae
 - With no key, the node fetches a trial key on first use (50 calls over 7 days) and keeps it in the workflow's static
   data, so later runs reuse it. Switch this off with **Use a Trial Key When No Key Is Set**.
 - Screen URL or Link and Verify Execution Receipt also answer without a key.
-- For more volume, get a key or a one-time prepaid pack at https://caelaralabs.com/pass/ and add it to the credential.
+- Keys: https://caelaralabs.com. Add yours to the credential at any time.
 
 ## Notes
 
 - Screening is heuristic and will miss attacks; treat review as "ask a person".
-- Transaction screening is read-only. The node never signs, holds keys or moves funds.
+- Transaction screening is read-only. The node never signs, holds keys or moves anything.
 - Errors come back as readable messages; with **Continue On Fail** they become an `error` field on the item.
 
 ## Development
@@ -49,6 +86,7 @@ Create a **Caelara Labs API** credential and paste a Caelara key (sent as `X-Cae
 ```bash
 npm install
 npm test      # builds to dist/ and runs the unit tests
+node examples/verify-receipt-offline.mjs
 ```
 
 ## License
