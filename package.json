@@ -19,7 +19,7 @@
   "files": ["dist", "index.js"],
   "scripts": {
     "build": "tsc -p tsconfig.json && node scripts/copy-assets.mjs",
-    "test": "npm run build && node --test test/"
+    "test": "npm run build && node --test test/*.test.mjs"
   },
   "n8n": {
     "n8nNodesApiVersion": 1,
