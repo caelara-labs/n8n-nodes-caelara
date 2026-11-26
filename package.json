@@ -1,0 +1,34 @@
+{
+  "name": "n8n-nodes-caelara",
+  "version": "1.0.0",
+  "description": "n8n community node for Caelara Shield and Open Edge Network by Caelara Labs: screen prompts, links, outputs and transactions before they run, and verify every result.",
+  "keywords": [
+    "n8n-community-node-package",
+    "caelara",
+    "mcp",
+    "prompt-injection",
+    "agent-security",
+    "pre-execution",
+    "receipts"
+  ],
+  "license": "MIT",
+  "homepage": "https://workbench.caelaralabs.com",
+  "author": { "name": "Caelara Labs", "email": "ops@caelaralabs.com" },
+  "repository": { "type": "git", "url": "https://github.com/caelara-labs/n8n-nodes-caelara.git" },
+  "main": "index.js",
+  "files": ["dist", "index.js"],
+  "scripts": {
+    "build": "tsc -p tsconfig.json && node scripts/copy-assets.mjs",
+    "test": "npm run build && node --test test/"
+  },
+  "n8n": {
+    "n8nNodesApiVersion": 1,
+    "credentials": ["dist/credentials/CaelaraApi.credentials.js"],
+    "nodes": ["dist/nodes/Caelara/Caelara.node.js"]
+  },
+  "engines": { "node": ">=18" },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5"
+  }
+}
